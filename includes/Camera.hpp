@@ -1,6 +1,6 @@
 //include/rast/Camera.hpp
-#ifndef RAST_CAMERA_HPP
-#define RAST_CAMERA_HPP
+#ifndef RST_CAMERA_HPP
+#define RST_CAMERA_HPP
 
 #include "math/Vec3.hpp"
 #include "math/Mat4.hpp"
@@ -17,30 +17,33 @@ public:
     void setcamTarget(const Vec3& camTarget);
     void setUp(const Vec3& up);
 
-    const Vec3& position() const { return camPos_; }
-    const Vec3& camTarget()   const { return camTarget_; }
-    const Vec3& up()       const { return up_; }
+    const Vec3& position()	const { return camPos_; }
+    const Vec3& camTarget()	const { return camTarget_; }
+    const Vec3& up()		const { return up_; }
 
     //Projection parameters
-    void setPerspective(float fovYRadians, float aspect, float zNear, float zFar);
+    void setPerspective(float fovDeg, float aspect, float zNear, float zFar, float speed);
     void setAspect(float aspect);
 
-    float fovY()   const { return fovY_; }
-    float aspect() const { return aspect_; }
-    float zNear()  const { return zNear_; }
-    float zFar()   const { return zFar_; }
+    float speed()	const { return speed_; }
+    float fovY()	const { return fovY_; }
+    float aspect()	const { return aspect_; }
+    float zNear()	const { return zNear_; }
+    float zFar()	const { return zFar_; }
 
     //Matrices
-    Mat4 view() const;        //world to view
-    Mat4 proj() const;        //view to clip
-    Mat4 viewProj() const;    //world to clip
+    Mat4 view()		const;        //world to view
+    Mat4 proj()		const;        //view to clip
+    Mat4 viewProj()	const;    //world to clip
 
 private:
     Vec3  camPos_;
     Vec3  camTarget_;
     Vec3  up_;
 
+	float speed_;
     float fovY_;
+	float fovYRad_;
     float aspect_;
     float zNear_;
     float zFar_;

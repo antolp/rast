@@ -2,6 +2,7 @@
 #define RST_MATH_VEC2_HPP
 
 #include <cmath>
+#include <ostream>
 
 namespace rst {
 
@@ -44,13 +45,25 @@ struct Vec2
     //reflection (not so useful in 2D)
     Vec2 reflect(const Vec2& normal) const
     {
-        //r = dir - 2 * dot(dir, n) * n
+        //r = dir - 2 * dot(dir, n) * n from minirt
         return (*this) - normal * (2.0f * this->dot(normal));
     }
+	
+
+
 };
 
 inline Vec2 operator*(float s, const Vec2& v) { return v * s; }
 
+//std::cout << vec2 << "\n";
+inline std::ostream& operator<<(std::ostream& os, const Vec2& v)
+{
+    os << v.x << 'f' << ", " << v.y << 'f';
+    return os;
 }
+
+} //rst
+
+
 
 #endif

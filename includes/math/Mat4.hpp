@@ -3,32 +3,37 @@
 #define RST_MATH_MAT4_HPP
 
 #include <cmath>
+#include <ostream>
 #include "Vec3.hpp"
 #include "Vec4.hpp"
 
 namespace rst {
 
-//Storage convention: column-major
+//forward declaration for helpers
+struct Mat4;
+struct Vec4;
+inline Vec4 operator*(const Mat4& M, const Vec4& v);
+
+//storage convention: column-based
 //m[col*4 + row] <==> element at (row, col)
 //
-//Math convention used everywhere below:
-//- Vectors are column vectors.
-//- Transform is: v' = M * v
-//- Translation lives in column 3: M(0,3), M(1,3), M(2,3).
+//math convention used everywhere below:
+//	Vectors are column vectors
+//	Transform : v' = M * v	
+//	Translation stored in column 3: M(0,3), M(1,3), M(2,3) (see doc)
 struct Mat4
 {
 	float m[16];
 
-	//Tag type: build Mat4 without initializing (useful for fast mul).
+	//Uninitialized tag build Mat4 without initializing (fast mul for rast/dept)
 	struct Uninitialized {};
 	Mat4(Uninitialized) {}               //does nothing
-	Mat4() { setIdentity(); }            //default = identity (handy for builders)
+	Mat4() { setIdentity(); }            //build to identity
 
-	//Element access (row, col)
+	//element access (row, col)
 	float& at(int row, int col)             { return m[col*4 + row]; }
 	const float& at(int row, int col) const { return m[col*4 + row]; }
 
-	//Set all elements to 0
 	void setZero()
 	{
 		for (int i = 0; i < 16; ++i) m[i] = 0.0f;
@@ -53,7 +58,7 @@ struct Mat4
 		return r;
 	}
 
-	//--- Basic builders -------------------------------------------------
+	//--- Basic builders ---
 
 	//Translation matrix (moves points, does NOT affect direction vectors when w=0)
 	static Mat4 translation(float tx, float ty, float tz)
@@ -123,11 +128,11 @@ struct Mat4
 		return r;
 	}
 
-	//Perspective projection (right-handed, clip space like OpenGL)
+	//Perspective projection (right-handed, clip space, like OpenGL)
 	//
-	//Produces classic matrix where after clip->NDC :
+	//Produces matrix where after clip->NDC :
 	//ndc = (x/w, y/w, z/w).
-	//(see videos in /doc)
+	//(see /doc)
 	static Mat4 perspective(float fovYRadians, float aspect, float zNear, float zFar)
 	{
 		Mat4 r = Mat4::zero();
@@ -141,17 +146,17 @@ struct Mat4
 		return r;
 	}
 
-	//View matrix (right-handed, OpenGL-style)
+	//View matrix (right-handed, similar to OpenGL)	
 	//
 	//- "camPos"    : camera position in world space
 	//- "camTarget" : point the camera looks at
 	//- "up"     : approximate world up (doesn't need to be perfectly orthogonal)
 	static Mat4 lookAt(const Vec3& camPos, const Vec3& camTarget, const Vec3& up)
 	{
-		//camTargetdirection from camPos to camTargetin world space
+		//camTarget dir from camPos to camTargetin world space
 		const Vec3 f = (camTarget- camPos).normalized();
 
-		//Right vector (ensure not degenerate)
+		//right vector (ensure not degenerate)
 		Vec3 s = Vec3::cross(f, up);
 		const float sLenSq = s.lengthSquared();
 		if (sLenSq <= 1e-8f)
@@ -166,7 +171,7 @@ struct Mat4
 			s = s * (1.0f / std::sqrt(sLenSq));
 		}
 
-		//True up (orthogonalized)
+		//true up (orthogonal)
 		const Vec3 u = Vec3::cross(s, f);
 
 		Mat4 M = Mat4::identity();
@@ -183,47 +188,20 @@ struct Mat4
 		return M;
 	}
 
+//helpers
+//Transform a POINT (w=1): affected by translation
+Vec3 transformPoint(const Vec3& p) const
+{
+	const Vec4 out = (*this) * Vec4::fromPoint(p);
+	return Vec3(out.x, out.y, out.z);
+}
 
-		// //Columns are the camera basis
-		// //Col 0 = right (s)
-		// M.at(0,0) =  s.x; M.at(1,0) =  s.y; M.at(2,0) =  s.z; M.at(3,0) = 0.0f;
-		// //Col 1 = up (u)
-		// M.at(0,1) =  u.x; M.at(1,1) =  u.y; M.at(2,1) =  u.z; M.at(3,1) = 0.0f;
-		// //Col 2 = -camTarget(-f) because OpenGL RH view looks down -Z
-		// M.at(0,2) = -f.x; M.at(1,2) = -f.y; M.at(2,2) = -f.z; M.at(3,2) = 0.0f;
-
-		// //Translation: move the world so the camera is at the origin
-		// M.at(0,3) = -s.dot(camPos);
-		// M.at(1,3) = -u.dot(camPos);
-		// M.at(2,3) =  f.dot(camPos);
-		// M.at(3,3) =  1.0f;
-
-
-//    --- Helpers you’ll use in the pipeline --------------------------------
-
-//   //Transpose (sometimes handy for debug / certain math identities)
-//   Mat4 transposed() const
-//   {
-//       Mat4 r = Mat4(Uninitialized());
-//       for (int row = 0; row < 4; ++row)
-//           for (int col = 0; col < 4; ++col)
-//               r.at(row, col) = this->at(col, row);
-//       return r;
-//   }
-
-//   //Transform a POINT (w=1): affected by translation
-//   Vec3 transformPoint(const Vec3& p) const
-//   {
-//       const Vec4 out = (*this) * Vec4::fromPoint(p);
-//       return Vec3(out.x, out.y, out.z);
-//   }
-
-//   //Transform a DIRECTION (w=0): NOT affected by translation
-//   Vec3 transformVector(const Vec3& v) const
-//   {
-//       const Vec4 out = (*this) * Vec4::fromVector(v);
-//       return Vec3(out.x, out.y, out.z);
-//   }
+//Transform a DIRECTION (w=0): NOT affected by translation
+Vec3 transformVector(const Vec3& v) const
+{
+	const Vec4 out = (*this) * Vec4::fromVector(v);
+	return Vec3(out.x, out.y, out.z);
+}
 };
 
 //Mat4 * Mat4
@@ -243,7 +221,25 @@ inline Mat4 operator*(const Mat4& A, const Mat4& B)
 	return R;
 }
 
-//Mat4 * Vec4 (column-vector convention)
+//std::cout << View << "\n";
+inline std::ostream& operator<<(std::ostream& os, const Mat4& M)
+{
+    os << "[\n";
+    for (int row = 0; row < 4; ++row)
+    {
+        os << "  ";
+        os << M.at(row,0) << 'f' << ", "
+           << M.at(row,1) << 'f' << ", "
+           << M.at(row,2) << 'f' << ", "
+           << M.at(row,3) << 'f';
+        if (row != 3) os << ",";
+        os << "\n";
+    }
+    os << "]";
+    return os;
+}
+
+//Mat4 * Vec4 (column-vector)
 inline Vec4 operator*(const Mat4& M, const Vec4& v)
 {
 	return Vec4(
@@ -254,6 +250,6 @@ inline Vec4 operator*(const Mat4& M, const Vec4& v)
 	);
 }
 
-} //namespace rst
+} //rst
 
 #endif

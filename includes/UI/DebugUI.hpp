@@ -14,12 +14,14 @@ class Camera;
 class Mesh;
 struct InputState;
 
-// Optional forward-declared profiling struct (you can define later)
+//Optional forward-declared profiling struct
+//TO-DO 
 struct FrameProfiler;
 
 static inline const char* onOffStr(bool v) { return v ? "ON" : "OFF"; }
 
-
+//sort of C-style printf but writes into a buffer instead of fd
+//msvc FUCKS EVERYTHING even with the preproc i have no idea how to make va work on win fuck this
 static void safe_snprintf(char* dst, size_t dstSz, const char* fmt, ...)
 {
 	if (!dst || dstSz == 0) return;
@@ -34,44 +36,44 @@ static void safe_snprintf(char* dst, size_t dstSz, const char* fmt, ...)
 	va_end(args);
 }
 
-// A tiny text-only debug UI that:
-// - handles menu navigation + toggles (edge-triggered keys)
-// - draws menus + selected info panels via Renderer::drawText(...)
+//text debug UI that:
+//	- handles menu navigation + toggles
+//	- draws menus + selected info panels via Renderer::drawText()
 class DebugUI
 {
 public:
-    enum Menu
-    {
-        MENU_Closed = 0,
-        MENU_Root,
-        MENU_Render,
-        MENU_DebugView,
-        MENU_Info
-    };
+	enum Menu
+	{
+		MENU_Closed = 0,
+		MENU_Root,
+		MENU_Render,
+		MENU_DebugView,
+		MENU_Info
+	};
 
-    DebugUI();
+	DebugUI();
 
-    // Call once per frame BEFORE rendering (so config affects the frame).
-    // - Reads InputState (pressed keys) and updates config accordingly.
-    void handleInput(const InputState& in, RenderConfig& cfg);
+	//must call once per frame BEFORE rendering
+	//	- Reads InputState (pressed keys) and updates render config accordingly
+	void handleInput(const InputState& in, RenderConfig& cfg);
 
-    // Call once per frame AFTER your 3D render (so UI overlays on top).
-    // - Uses renderer.drawText(...) to draw menu and enabled info panels.
-    //
-    // Pointers are nullable: you can pass 0 if not available yet.
-    void drawOverlay(Renderer& renderer,
-                     Framebuffer& fb,
-                     const RenderConfig& cfg,
-                     const FrameProfiler* prof,
-                     const Camera* cam,
-                     const Mesh* mesh);
+	//must call once per frame AFTER 3D render (so UI overlays on top)
+	//	- Uses renderer.drawText() to draw menu and enabled info panels
+	//
+	//(pointers are nullable, should pass NULL if not available)
+	void drawOverlay(Renderer& renderer,
+					 Framebuffer& fb,
+					 const RenderConfig& cfg,
+					 const FrameProfiler* prof,
+					 const Camera* cam,
+					 const Mesh* mesh);
 
-    // Manual control if you want
-    void open()  { menu_ = MENU_Root; }
-    void close() { menu_ = MENU_Closed; }
-    bool isOpen() const { return menu_ != MENU_Closed; }
+	//manual control
+	void open()  { menu_ = MENU_Root; }
+	void close() { menu_ = MENU_Closed; }
+	bool isOpen() const { return menu_ != MENU_Closed; }
 
-    Menu currentMenu() const { return menu_; }
+	Menu currentMenu() const { return menu_; }
 
 	static inline Color32 colOn()  { return 0xFF00FF00u; } // green
 	static inline Color32 colOff() { return 0xFFFF4040u; } // red-ish
@@ -80,35 +82,35 @@ public:
 	static inline Color32 colBg()  { return 0xFF000000u; } // black
 
 private:
-    Menu menu_;
+	Menu menu_;
 
-    // Layout / style (tweakable)
-    int x_;
-    int y_;
+	//layout / style (to tweak eventually)
+	int x_;
+	int y_;
 	int	infoX_;
 	int	infoY_;
-    int lineH_;
-    unsigned int fg_;
-    unsigned int bg_;
+	int lineH_;
+	unsigned int fg_;
+	unsigned int bg_;
 
-    // Helpers for drawing
-    void drawRoot(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
-    void drawRenderMenu(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
-    void drawDebugViewMenu(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
-    void drawInfoMenu(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
+	//helpers for drawing
+	void drawRoot(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
+	void drawRenderMenu(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
+	void drawDebugViewMenu(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
+	void drawInfoMenu(Renderer& r, Framebuffer& fb, const RenderConfig& cfg);
 
-    void drawInfoPanels(Renderer& r, Framebuffer& fb,
-                        const RenderConfig& cfg,
-                        const FrameProfiler* prof,
-                        const Camera* cam,
-                        const Mesh* mesh);
+	void drawInfoPanels(Renderer& r, Framebuffer& fb,
+						const RenderConfig& cfg,
+						const FrameProfiler* prof,
+						const Camera* cam,
+						const Mesh* mesh);
 
-    // Helpers for input actions
-    static void toggleFlag(unsigned int& mask, unsigned int bit);
-    static void setDebugView(RenderConfig& cfg, DebugView view);
+	//helpers for input actions
+	static void toggleFlag(unsigned int& mask, unsigned int bit);
+	static void setDebugView(RenderConfig& cfg, DebugView view);
 
-    // Formatting helpers (no iostream required)
-    static std::string onOff(bool v);
+	//formatting helpers
+	static std::string onOff(bool v);
 };
 
 } // namespace rst

@@ -1,7 +1,15 @@
 //mesh
 #include "Mesh.hpp"
+#include "ObjLoader.hpp"
 #include <stdint.h>
 
+#include "math/Vec2.hpp"
+#include "math/Vec2.hpp"
+#include "math/Vec2.hpp"
+#include "math/Vec2.hpp"
+#include "math/Vec2.hpp"
+#include "math/Vec2.hpp"
+#include "math/Vec2.hpp"
 
 namespace rst {
 
@@ -43,8 +51,9 @@ m.vertices.clear();
 m.vertices.reserve(36);
 m.indices.reserve(36);
 
-// Placeholder normal (you can compute per-face normals later if you want)
+// Placeholder normal (compute per-face normals later, or rather parse it from precomputed files)
 const Vec3 n(0.0f, 0.0f, 1.0f);
+const Vec2 uv(0.0f, 0.0f);
 
 // Deterministic "random-ish" color from position so identical positions share the same color.
 auto colorFromPos = [](const Vec3& p) -> uint32_t
@@ -59,7 +68,7 @@ auto colorFromPos = [](const Vec3& p) -> uint32_t
 auto pushV = [&](float x, float y, float z)
 {
 	const Vec3 p(x, y, z);
-	m.vertices.push_back(Vertex(p, n, colorFromPos(p)));
+	m.vertices.push_back(Vertex(p, n, uv, colorFromPos(p)));
 };
 
 // //TEST
@@ -129,6 +138,10 @@ pushV( 1.0f, -1.0f,  1.0f);
 		m.indices.push_back(i);
 	}
 
+	// for (std::vector<unsigned int>::value_type i = 0; i < 6; i++){
+	// 	m.indices.push_back(i);
+	// }
+	
 	return m; //NRVO usually avoids copies; fine for day 1
 }
 

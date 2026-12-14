@@ -2,6 +2,7 @@
 #define RST_MATH_VEC4_HPP
 
 #include <cmath>
+#include <ostream>
 
 namespace rst {
 
@@ -41,10 +42,26 @@ struct Vec4
         return (*this) * invLen;
     }
 
+	//used in mat4
+	static Vec4 fromPoint(const Vec3& p)
+    {
+        return Vec4(p.x, p.y, p.z, 1.0f);
+    }
+    static Vec4 fromVector(const Vec3& v)
+    {
+        return Vec4(v.x, v.y, v.z, 0.0f);
+    }
 
 };
 
 inline Vec4 operator*(float s, const Vec4& v) { return v * s; }
+
+//std::cout << vec4 << "\n";
+inline std::ostream& operator<<(std::ostream& os, const Vec4& v)
+{
+    os << v.x << 'f' << ", " << v.y << 'f' << ", " << v.z << 'f' << ", " << v.w << 'f';
+    return os;
+}
 
 }
 

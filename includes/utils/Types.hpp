@@ -6,8 +6,8 @@
 
 namespace rst {
 
-//may switch to Uint32 from sdl2 header
-typedef unsigned int u32;
+//Uint32 from sdl2 header
+typedef Uint32 u32;
 typedef u32 Color32;
 
 //pack 0..255 components into ARGB (to match SDL_PIXELFORMAT_ARGB8888)

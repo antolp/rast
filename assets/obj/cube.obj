@@ -1,0 +1,102 @@
+# cube.obj  (has v + vt + vn, and uses v/vt/vn on faces)
+mtllib cube.mtl
+o Cube
+usemtl material0
+s off
+
+# ---- vertices (24, duplicated per face for clean UVs) ----
+# Front (+Z)
+v -1 -1  1
+v  1 -1  1
+v  1  1  1
+v -1  1  1
+# Back (-Z)
+v  1 -1 -1
+v -1 -1 -1
+v -1  1 -1
+v  1  1 -1
+# Left (-X)
+v -1 -1 -1
+v -1 -1  1
+v -1  1  1
+v -1  1 -1
+# Right (+X)
+v  1 -1  1
+v  1 -1 -1
+v  1  1 -1
+v  1  1  1
+# Top (+Y)
+v -1  1  1
+v  1  1  1
+v  1  1 -1
+v -1  1 -1
+# Bottom (-Y)
+v -1 -1 -1
+v  1 -1 -1
+v  1 -1  1
+v -1 -1  1
+
+# ---- UVs (24) ----
+# Front
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 1
+# Back
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 1
+# Left
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 1
+# Right
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 1
+# Top
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 1
+# Bottom
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 1
+
+# ---- normals (6) ----
+vn  0  0  1
+vn  0  0 -1
+vn -1  0  0
+vn  1  0  0
+vn  0  1  0
+vn  0 -1  0
+
+# ---- faces (12 triangles), format: v/vt/vn ----
+# Front (+Z) uses vn=1
+f 1/1/1  2/2/1  3/3/1
+f 1/1/1  3/3/1  4/4/1
+
+# Back (-Z) uses vn=2
+f 5/5/2  6/6/2  7/7/2
+f 5/5/2  7/7/2  8/8/2
+
+# Left (-X) uses vn=3
+f 9/9/3   10/10/3 11/11/3
+f 9/9/3   11/11/3 12/12/3
+
+# Right (+X) uses vn=4
+f 13/13/4 14/14/4 15/15/4
+f 13/13/4 15/15/4 16/16/4
+
+# Top (+Y) uses vn=5
+f 17/17/5 18/18/5 19/19/5
+f 17/17/5 19/19/5 20/20/5
+
+# Bottom (-Y) uses vn=6
+f 21/21/6 22/22/6 23/23/6
+f 21/21/6 23/23/6 24/24/6

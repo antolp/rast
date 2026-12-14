@@ -86,7 +86,7 @@ void DebugUI::drawInfoPanels(Renderer& r, Framebuffer& fb,
 		drawLine(r, fb, x, y, " - cam", colTxt(), colBg()); y += lineH_;
 		if (cam) {
 			const Vec3& p = cam->position();
-			const Vec3& t = cam->camTarget(); // in your Camera, this is target point (camTarget_)
+			const Vec3& t = cam->camTarget();
 
 			safe_snprintf(buf, sizeof(buf), "pos: (%.2f %.2f %.2f)", p.x, p.y, p.z);
 			drawLine(r, fb, x, y, buf, colTxt(), colBg()); y += lineH_;
@@ -96,6 +96,13 @@ void DebugUI::drawInfoPanels(Renderer& r, Framebuffer& fb,
 
 			safe_snprintf(buf, sizeof(buf), "near/far: %.2f / %.2f", cam->zNear(), cam->zFar());
 			drawLine(r, fb, x, y, buf, colTxt(), colBg()); y += lineH_;
+
+			safe_snprintf(buf, sizeof(buf), "fov: %.2f", cam->fovY());
+			drawLine(r, fb, x, y, buf, colTxt(), colBg()); y += lineH_;
+
+			safe_snprintf(buf, sizeof(buf), "speed: %.2f", cam->speed());
+			drawLine(r, fb, x, y, buf, colTxt(), colBg()); y += lineH_;
+
 		} else {
 			drawLine(r, fb, x, y, "(no camera)", colOff(), colBg()); y += lineH_;
 		}

@@ -21,7 +21,7 @@ void Renderer::drawChar(Framebuffer& fb, int x, int y, unsigned char ch,
     Color32* pixels = fb.colorData();
     if (!pixels) return;
 
-    // Optional: map non-printables to '?'
+    // map non-printables to '?'
     if (ch < 32 || ch > 126) ch = (unsigned char)'?';
 
     // Trivial reject (fully off-screen)

@@ -3,6 +3,7 @@
 #define RST_MATH_VEC3_HPP
 
 #include <cmath>
+#include <ostream>
 
 namespace rst {
 
@@ -54,16 +55,24 @@ struct Vec3
     }
 
     //reflection
-    //assumes dir and normal are normalized.
+    //assumes dir and normal are normalized
     //called as : Vec3 r = Vec3::reflect(dir, n); (unlike normalized, takes two vec3 returns a third)
 	static Vec3 reflect(const Vec3& dir, const Vec3& normal)
     {
         //reminder : r = dir - 2 * dot(dir, n) * n
         return dir - normal * (2.0f * dir.dot(normal));
     }
+
 };
 
-//cool trick that allows "2.0f * v" (float doesnt have a operator*(Vec3))
+//std::cout << vec2 << "\n";
+inline std::ostream& operator<<(std::ostream& os, const Vec3& v)
+{
+	os << v.x << 'f' << ", " << v.y << 'f' << ", " << v.z << 'f';
+	return os;
+}
+
+//allows "2.0f * v" (float doesnt have a operator*(Vec3) still learning cpp)
 inline Vec3 operator*(float s, const Vec3& v) { return v * s; }
 
 }
