@@ -14,15 +14,15 @@ class Framebuffer;
 class Mesh;
 
 struct RenderState {
-    Mat4    mvp;
-    Color32 flatColor;
-    Uint32  flags; // RenderFlags::Bits
+	Mat4    mvp;
+	Color32 flatColor;
+	Uint32  flags; // RenderFlags::Bits
 
-    RenderState()
-    : mvp(Mat4::identity())
-    , flatColor(0xFFFF00FFu)
-    , flags(RenderFlags::DepthTest | RenderFlags::BackfaceCull)
-    {}
+	RenderState()
+	: mvp(Mat4::identity())
+	, flatColor(0xFFFF00FFu)
+	, flags(RenderFlags::DepthTest | RenderFlags::BackfaceCull)
+	{}
 };
 
 class Renderer {
@@ -52,29 +52,40 @@ private:
 		float rOverW, gOverW, bOverW, aOverW;
 	};
 
+	//TO-DO
+	//	study implementation of clip_near/clip_far per-view
+	struct ClipVertex {
+		Vec4 clip;   // clip-space position
+		// varyings in a form i can linearly interpolate in clip space
+		Vec2 uv;     // or uvOverW later
+		Vec3 n;      // object/view space normal (later transform)
+		Color32 color;
+	};
+
+	//not used yet
 	struct ShadeParams {
-	    Vec3    lightDir;   // normalized, in SAME space as normals
-	    float   ambient;    // 0..1
-	    Color32 baseColor;  // what you modulate (flatColor for now)
+		Vec3    lightDir;   // normalized, in SAME space as normals
+		float   ambient;    // 0..1
+		Color32 baseColor;  // what you modulate (flatColor for now)
 	};
 
 
 	//color
 	static inline void unpackARGB(Color32 c, float& a, float& r, float& g, float& b)
 	{
-	    a = float((c >> 24) & 255) * (1.0f / 255.0f);
-	    r = float((c >> 16) & 255) * (1.0f / 255.0f);
-	    g = float((c >>  8) & 255) * (1.0f / 255.0f);
-	    b = float((c      ) & 255) * (1.0f / 255.0f);
+		a = float((c >> 24) & 255) * (1.0f / 255.0f);
+		r = float((c >> 16) & 255) * (1.0f / 255.0f);
+		g = float((c >>  8) & 255) * (1.0f / 255.0f);
+		b = float((c      ) & 255) * (1.0f / 255.0f);
 	}
 	
 	static inline Color32 packARGBf(float a, float r, float g, float b)
 	{
-	    int ia = (int)(a * 255.0f + 0.5f); if (ia < 0) ia = 0; if (ia > 255) ia = 255;
-	    int ir = (int)(r * 255.0f + 0.5f); if (ir < 0) ir = 0; if (ir > 255) ir = 255;
-	    int ig = (int)(g * 255.0f + 0.5f); if (ig < 0) ig = 0; if (ig > 255) ig = 255;
-	    int ib = (int)(b * 255.0f + 0.5f); if (ib < 0) ib = 0; if (ib > 255) ib = 255;
-	    return (Color32)((ia << 24) | (ir << 16) | (ig << 8) | ib);
+		int ia = (int)(a * 255.0f + 0.5f); if (ia < 0) ia = 0; if (ia > 255) ia = 255;
+		int ir = (int)(r * 255.0f + 0.5f); if (ir < 0) ir = 0; if (ir > 255) ir = 255;
+		int ig = (int)(g * 255.0f + 0.5f); if (ig < 0) ig = 0; if (ig > 255) ig = 255;
+		int ib = (int)(b * 255.0f + 0.5f); if (ib < 0) ib = 0; if (ib > 255) ib = 255;
+		return (Color32)((ia << 24) | (ir << 16) | (ig << 8) | ib);
 	}
 	
 
@@ -91,8 +102,8 @@ private:
 
 	static inline void fillUvNormalOverW(Renderer::VertexOut& o, const Vertex& v)
 	{
-	    o.uvOverW = v.uv * o.invW;
-	    o.nOverW  = v.normal * o.invW; // correct for perspective interpolation
+		o.uvOverW = v.uv * o.invW;
+		o.nOverW  = v.normal * o.invW; // correct for perspective interpolation
 	}
 
 	static void rasterTriangle(Framebuffer& fb,
