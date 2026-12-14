@@ -1,0 +1,1 @@
+//Scene class contains scene properties meshes, lights and a skybox

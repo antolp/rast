@@ -1,0 +1,1 @@
+//3D vectors shamelessly taken from my C raytracer hence C-style
