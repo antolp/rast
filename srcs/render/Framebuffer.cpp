@@ -176,10 +176,10 @@ Framebuffer::DepthStats Framebuffer::computeDepthStats() const
 void Framebuffer::depthTestAndWrite(int x, int y, float z, Color32 argb)
 {
 	// debug: NaN check
-	if (!(z == z)) { ++dbg_nanCount; return; }
+	// if (!(z == z)) { ++dbg_nanCount; return; }
 
 	// debug: range check (don’t return, just count)
-	if (z < 0.0f || z > 1.0f) ++dbg_outRangeCount;
+	// if (z < 0.0f || z > 1.0f) ++dbg_outRangeCount;
 
 	//bounds
 	if (x < 0 || y < 0 || x >= w_ || y >= h_)
@@ -194,7 +194,7 @@ void Framebuffer::depthTestAndWrite(int x, int y, float z, Color32 argb)
 	//depth test
 	if (z < depth_[idx])
 	{
-		++dbg_passCount;
+		// ++dbg_passCount;
 		// std::cout << "afoplkijfajhklofasjhkoi \n";
 		depth_[idx] = z;
 		// color_[idx] = argb;

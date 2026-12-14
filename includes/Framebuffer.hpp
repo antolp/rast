@@ -1,4 +1,3 @@
-//includes/rst/Framebuffer.hpp
 #ifndef RST_FRAMEBUFFER_HPP
 #define RST_FRAMEBUFFER_HPP
 
@@ -14,10 +13,11 @@ namespace rst {
 class Framebuffer : private NonCopyable {
 public:
 	//typedef unsigned int Color32; //assume 32-bit
-	mutable int dbg_passCount;
-	mutable int dbg_nanCount;
-	mutable int dbg_oobCount;
-	mutable int dbg_outRangeCount;
+	//OLD STUFF, DEPRECATED BY SCOPETIMER RAII OBJ
+	// mutable int dbg_passCount;
+	// mutable int dbg_nanCount;
+	// mutable int dbg_oobCount;
+	// mutable int dbg_outRangeCount;
 
 	Framebuffer(int w, int h);
 
@@ -50,7 +50,7 @@ public:
 
 	DepthStats computeDepthStats() const;
 
-	//Debug-safe setter (should add unchecked versions for hot loops later)
+	//debug-safe setter (should add unchecked versions for hot loops later)
 	void setPixel(int x, int y, Color32 argb);
 
 	void depthTestAndWrite(int x, int y, float z, Color32 argb);
@@ -60,7 +60,7 @@ public:
 		if (z < depth_[(long long unsigned int)idx]) { 
 			depth_[(long long unsigned int)idx] = z; 
 			color_[(long long unsigned int)idx] = argb; 
-			std::cout << "1 \n";
+			// std::cout << "1 \n";
 			if ((size_t)idx >= depth_.size()) {
     			std::cout << "OOB idx=" << idx << " size=" << depth_.size() << "\n";
     		return;

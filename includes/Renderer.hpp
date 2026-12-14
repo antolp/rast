@@ -11,16 +11,21 @@ class Framebuffer;
 class Mesh;
 
 struct RenderState {
-	Mat4 mvp;
+	Mat4    mvp;
 	Color32 flatColor;
-	bool depthTest;
+	bool    depthTest;
+	bool    wireframe;
+	bool    backfaceCull; 
 
 	RenderState()
 	: mvp(Mat4::identity())
-	, flatColor(0xFFFF00FF)
+	, flatColor(0xFFFF00FFu)
 	, depthTest(true)
+	, wireframe(false)
+	, backfaceCull(false)
 	{}
 };
+
 
 class Renderer {
 public:
@@ -28,6 +33,11 @@ public:
 
 	void drawMesh(Framebuffer& fb, const Mesh& mesh, const RenderState& state);
 
+	void drawText(Framebuffer& fb, int x, int y, const char* text,
+						Color32 fg, Color32 bg);
+
+	void drawChar(Framebuffer& fb, int x, int y, unsigned char ch,
+						Color32 fg, Color32 bg);
 private:
 	//minimal internal structs for the pipeline
 	struct VertexOut {
@@ -50,6 +60,34 @@ private:
 							  const VertexOut& c,
 							  Color32 color,
 							  bool depthTest);
+
+	//dispatch to avoid branch in tight loop
+	typedef void (*RasterTriFn)(Framebuffer&,
+								const VertexOut&,
+								const VertexOut&,
+								const VertexOut&,
+								Color32);
+
+	template <bool Depth>
+	static void rasterTriangleFill(Framebuffer& fb,
+								   const VertexOut& a,
+								   const VertexOut& b,
+								   const VertexOut& c,
+								   Color32 color);
+
+	template <bool Depth>
+	static void rasterTriangleWire(Framebuffer& fb,
+								   const VertexOut& a,
+								   const VertexOut& b,
+								   const VertexOut& c,
+								   Color32 color);
+
+	template <bool Depth>
+	static void drawLine(Framebuffer& fb,
+						 const VertexOut& p0,
+						 const VertexOut& p1,
+						 Color32 color);
+
 };
 
 }

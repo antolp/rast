@@ -25,6 +25,7 @@ struct Vertex {
 //vertex buffer holds raw vertex data, index buffer defines how those vertices are connected into primitives 
 class Mesh {
 public:
+	unsigned int	vCount;
     std::vector<Vertex>        vertices;
     std::vector<unsigned int>  indices; //3 per triangle
 

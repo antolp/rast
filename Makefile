@@ -2,7 +2,7 @@ CXX			?= clang++
 CFLAG		= -Wpedantic -Wconversion -Wsign-conversion -Wshadow
 
 CXXFLAGS	= $(CFLAG) -std=c++20 -g3 -O3 -fno-omit-frame-pointer \
-			-I includes -I includes/math -I includes/utils -I includes/hardware 
+			-I includes -I includes/math -I includes/utils -I includes/hardware -I includes/UI
 
 SDL_CONFIG ?= sdl2-config
 SDL_CFLAGS := $(shell $(SDL_CONFIG) --cflags 2>/dev/null)
@@ -17,8 +17,10 @@ EXEEXT := $(if $(filter Windows_NT,$(OS)),.exe,)
 NAME   := rst$(EXEEXT)
 
 SRC			=	srcs/main.cpp srcs/hardware/SdlContext.cpp srcs/hardware/SdlWindow.cpp \
-				srcs/render/Framebuffer.cpp srcs/render/Renderer.cpp \
-				srcs/scene/Camera.cpp srcs/scene/Mesh.cpp
+				srcs/render/Framebuffer.cpp srcs/render/Renderer.cpp srcs/render/RenderText.cpp \
+				srcs/render/RenderRast.cpp \
+				srcs/scene/Camera.cpp srcs/scene/Mesh.cpp \
+				srcs/UI/DebugUI.cpp srcs/UI/InfoUI.cpp
 
 OBJDIR		= .obj
 OBJ			= $(patsubst srcs/%.cpp,$(OBJDIR)/%.o,$(SRC))

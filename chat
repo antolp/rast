@@ -1,21 +1,18 @@
 
-- Implement a ""classic"" rasterization graphics pipeline running in CPU:
-
-`model -> world -> view -> clip -> NDC -> viewport -> triangle setup -> raster -> depth test -> shade -> write framebuffer`
-
-- have the program render in realtime (40 ~ 50ms of frametime at most), at an "acceptable" resolution (e.g. 800*600)
+Here are my goals for this project :
+- Implement a "classic" graphics pipeline running in CPU:
+model -> world -> view -> clip -> NDC -> viewport -> triangle setup -> raster -> depth test -> shade -> write framebuffer
+- have the program render in realtime (40 ~ 50ms of frametime at most), at an "acceptable" resolution (800*600 would be fine)
 - the previous point may mean using mutlithreading along with lots of optimizations, so not exaustive :
 	- tile-based rasterization for threading
 	- backface culling
 	- view frustum clipping
 	- Early Z / depth test (reject pixels before shading)
-I still don't fully understand these but maybe also :
+	I still don't fully understand these but maybe also :
 	- Edge-function rasterization with incremental evaluation (no per-pixel barycentric recompute ?)
 	- Fixed-point inner loop (custom Fixed:: class ?)
 	- anything you can think of !
-
-	
-input
+  I would want these to be toggleable
 - have toggleable shading featuring :
 	- one or multiple light sources
 	- shadows through shadowmaps
